@@ -14,12 +14,6 @@ En la pantalla de búsqueda interactiva de películas:
 - Se añade un nuevo botón: **"Buscar en Fallback"**.
 - Esto te permite realizar una búsqueda normal rápida y, solo si no encuentras lo que buscas, disparar la búsqueda en los indexadores de fallback con un solo clic.
 
-### 3. Carpetas nuevas con títulos localizados
-Al crear una película nueva, los tokens de carpeta basados en `{Movie Title}` usan el idioma configurado en **Settings > UI > Movie Info Language**. Esto permite que formatos como `{Movie Title} ({Release Year})` creen carpetas en español cuando Radarr ya tiene esa traducción disponible.
-
-> [!NOTE]
-> Este cambio solo afecta a carpetas nuevas. No renombra carpetas ya existentes ni cambia los nombres de archivo de las películas.
-
 ## 🛠️ Instalación y Despliegue (Docker)
 
 El `Dockerfile` de este repo compila Radarr completo (backend y UI) y genera una imagen basada en la de LinuxServer, con el programa original sustituido entero por esta versión:
@@ -38,7 +32,6 @@ Después basta con usar esa imagen en el compose (`image: local/radarr-fallback:
 Los cambios más importantes se encuentran en:
 - `NzbDrone.Core/IndexerSearch/ReleaseSearchService.cs`: Lógica de despacho secuencial.
 - `Radarr.Api.V3/Indexers/ReleaseController.cs`: Soporte para el parámetro `includeFallback`.
-- `NzbDrone.Core/Organizer/FileNameBuilder.cs`: Uso del idioma configurado para los títulos de carpetas nuevas.
 - `frontend/src/InteractiveSearch/InteractiveSearch.tsx`: Nueva UI para búsquedas manuales en fallback.
 - `Dockerfile`: Compilación del backend y la UI y generación de la imagen sobre la de LinuxServer.
 
