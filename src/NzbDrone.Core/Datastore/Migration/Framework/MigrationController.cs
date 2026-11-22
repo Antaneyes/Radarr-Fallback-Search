@@ -68,6 +68,9 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
 
             using (var scope = serviceProvider.CreateScope())
             {
+                // Migraciones propias del fork: deben ir antes de crear el runner, que carga VersionInfo al construirse.
+                RenumberForkMigrations(scope.ServiceProvider.GetRequiredService<IMigrationProcessor>());
+
                 var runner = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
 
                 MigrationContext.Current = migrationContext;
@@ -87,6 +90,22 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
             sw.Stop();
 
             _logger.Debug("Took: {0}", sw.Elapsed);
+        }
+
+        // La migración del fork add_is_fallback_to_indexers era la 243, que upstream (Radarr 7) usa
+        // para mediainfo_multiple_streams. Se renumera a 1001 para que la 243 de upstream se ejecute.
+        private void RenumberForkMigrations(IMigrationProcessor processor)
+        {
+            if (!processor.TableExists(null, "VersionInfo"))
+            {
+                return;
+            }
+
+            if (processor.Exists("SELECT 1 FROM \"VersionInfo\" WHERE \"Version\" = 243 AND \"Description\" = 'add_is_fallback_to_indexers'"))
+            {
+                _logger.Info("Renumbering fork migration add_is_fallback_to_indexers from 243 to 1001");
+                processor.Execute("UPDATE \"VersionInfo\" SET \"Version\" = 1001 WHERE \"Version\" = 243 AND \"Description\" = 'add_is_fallback_to_indexers'");
+            }
         }
 
         private static string GetLoggableConnectionString(string connectionString, DatabaseType databaseType)
