@@ -5,7 +5,7 @@
 # LSIO_TAG debe ser la versión de upstream en la que se basa este fork, para que el
 # sistema base sea el mismo con el que se publicó esa versión. El programa se sustituye
 # entero, así que la versión de Radarr que trae la imagen base no se usa.
-ARG LSIO_TAG=7.0.3.10918-ls328
+ARG LSIO_TAG=7.0.3.10918-ls329
 
 # --- Backend --------------------------------------------------------------------------
 # SDK Alpine para compilar para musl de forma nativa; se fija la misma versión que global.json (10.0.404).
